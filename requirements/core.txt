@@ -1,0 +1,11 @@
+torch==2.7.1
+torchaudio==2.7.1
+transformers==4.51.3
+numpy==2.2.6
+scipy==1.15.3
+soundfile==0.13.1
+soxr==0.5.0.post1
+remotezip==0.12.3
+PyYAML==6.0.2
+pytest==8.3.5
+speechmos @ https://github.com/tarepan/SpeechMOS/archive/ed25eacbfa42b99156c36ebec67a733b5dbb9b79.zip

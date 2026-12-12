@@ -1,0 +1,9 @@
+# Does everything run end to end? 20 clips. Not for ranking methods.
+base: base.yaml
+split: smoke
+methods:
+  - {name: A_stretch, kind: stretch}
+  - {name: B1_zipvoice, kind: zipvoice, candidates: 4, params: {checkpoint: zipvoice, num_step: 16, guidance: 1.0, prompt_silence: 0.2}}
+  - {name: B2_zipvoice_libritts, kind: zipvoice, candidates: 4, params: {checkpoint: zipvoice_libritts, num_step: 16, guidance: 1.0, prompt_silence: 0.2}}
+  - {name: C1_zonos, kind: zonos, candidates: 4, params: {audio_prefix: false, rate_multiplier: 1.0, cfg: 2.0, pitch_std: 20}}
+  - {name: C2_zonos_prefix, kind: zonos, candidates: 4, params: {audio_prefix: true, rate_multiplier: 1.0, cfg: 2.0, pitch_std: 20}}

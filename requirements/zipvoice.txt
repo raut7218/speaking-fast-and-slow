@@ -1,0 +1,19 @@
+--find-links https://k2-fsa.github.io/icefall/piper_phonemize.html
+torch==2.7.1
+torchaudio==2.7.1
+numpy==2.2.6
+soundfile==0.13.1
+soxr==0.5.0.post1
+lhotse
+huggingface_hub
+safetensors
+tensorboard
+vocos==0.1.0
+pydub
+cn2an
+inflect
+jieba
+piper_phonemize
+pypinyin
+setuptools<81
+espnet_tts_frontend

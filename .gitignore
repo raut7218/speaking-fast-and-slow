@@ -1,0 +1,17 @@
+# never commit audio, competition data, official scripts or secrets
+data/
+outputs/
+cache/
+*.wav
+*.flac
+*.zip
+*.tar.gz
+trim.py
+score_dev.py
+metrics_official.py
+requirements_dev.txt
+.env
+*.token
+__pycache__/
+.venv*/
+.pytest_cache/

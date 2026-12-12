@@ -1,0 +1,10 @@
+seed: 20261212
+min_words: 3
+max_words: 16
+min_seconds: 1.0
+max_seconds: 6.0
+# Speakers are disjoint between splits. Do not edit after Tune has been run.
+splits:
+  smoke: {speakers: 2, clips_per_speaker: 10}
+  tune: {speakers: 5, clips_per_speaker: 10}
+  eval: {speakers: 20, clips_per_speaker: 10}
