@@ -103,7 +103,7 @@ notebooks/colab.ipynb   mounts Drive, clones, runs main.py only
 - Git never holds audio, data, official scripts or tokens.
 
 ## 8. Running on Colab
-1. Push the code to a **private** GitHub repo, `speaking-fast-and-slow`.
+1. Push the code to a public GitHub repo, `speaking-fast-and-slow`. Under the competition rules, publicly shared code counts as MPL-2.0 licensed.
 2. The notebook mounts Drive, uses `MyDrive/speaking-fast-and-slow/{cache,data,outputs,reports}`, clones the repo and runs `main.py`.
 3. Order: tests, Smoke (20), check, Tune (50), freeze settings, Eval (200), report.
 4. Smoke measures the real speed. I give you a time estimate before starting Eval.
@@ -122,7 +122,6 @@ Likely trouble: `piper_phonemize` wheel for Colab's Python, espeak-ng install, G
 |---|---|
 | Colab open in Chrome, connected to the MCP, GPU runtime selected | Before the first run |
 | Approve the Drive mount | First run |
-| `GH_TOKEN` (read-only, this repo) in Colab Secrets, added by you | After the repo exists |
 | Post the question below on the forum | Any time, sooner is better |
 | Blind listening, about 10 minutes | After Eval |
 
