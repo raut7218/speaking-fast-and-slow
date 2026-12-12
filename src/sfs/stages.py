@@ -6,6 +6,10 @@ from pathlib import Path
 
 import yaml
 
+# Raise this when clip preparation changes, so old clips and outputs are never mixed in.
+# v1 left room noise at the edges of clips; v2 trims relative to each clip's noise floor.
+DATA_VERSION = "v2"
+
 
 def load_config(path):
     path = Path(path)
@@ -40,7 +44,7 @@ def main():
     ap.add_argument("--root", type=Path, required=True)
     a = ap.parse_args()
     cfg = load_config(a.config)
-    data_root, out = a.root / "data" / "vctk", a.root / "outputs" / cfg["name"]
+    data_root, out = a.root / "data" / f"vctk-{DATA_VERSION}", a.root / "outputs" / DATA_VERSION / cfg["name"]
     manifest = data_root / f"{cfg['split']}.jsonl"
     if a.stage == "data":
         from .data import prepare

@@ -13,7 +13,7 @@ python main.py --stage all --config configs/smoke.yaml --root ./outputs --work .
 ```
 Stages: `setup`, `test`, `data`, `generate`, `score`, `report`. Each one resumes where it stopped. To change a method's settings, give it a new name. To redo a method after a code fix, add `--fresh <name>`.
 
-Results go to `<root>/outputs/<config>/report.md`.
+Results go to `<root>/outputs/<data version>/<config>/report.md`.
 
 ## Read more
 - `docs/PLAN.md`: design, measurements, how a winner is chosen

@@ -33,13 +33,43 @@ def test_length_is_exact_and_pitch_is_kept(sr, made):
     assert len(y) == round(RATIO * n)
     assert abs(pitch(y, OUT_SR) / 120 - 1) < 0.02
     kept_edges = 1.7 * 1.234 / info["stretch"] - 1.234 * made
-    assert 0.05 < kept_edges < 0.12  # 40 ms margin per side, plus frame rounding
+    assert 0.05 < kept_edges < 0.13  # per side: 40 ms margin and up to one 20 ms frame
+
+
+@pytest.mark.parametrize("seconds", [0.6, 0.83, 1.37, 2.222, 5.7])
+@pytest.mark.parametrize("ratio", [0.7, 0.97, 1.004, 1.3, 1.7, 2.6])
+def test_stretch_keeps_the_whole_sound(seconds, ratio):
+    """Exact length, no silent tail, and a marker near the end lands where it should."""
+    x = voice(seconds)
+    mark = len(x) - int(0.12 * OUT_SR)
+    x[mark : mark + 960] *= 6
+    n = round(len(x) * ratio)
+    y = finish.stretch_to(x, OUT_SR, n)
+    assert len(y) == n
+    assert np.abs(y[-960:]).max() > 0.02
+    assert abs(np.argmax(np.abs(y)) - (mark + 480) * ratio) < 0.04 * OUT_SR
 
 
 def test_edge_silence_is_removed():
     y, _ = finish.finish(pad(voice(2.0), OUT_SR, 0.5, 0.8), OUT_SR, int(1.2 * OUT_SR))
     a, b = finish.speech_bounds(y, OUT_SR)
     assert a / OUT_SR < 0.05 and (len(y) - b) / OUT_SR < 0.05
+
+
+@pytest.mark.parametrize("noise_db", [-80, -60, -55])
+def test_room_noise_is_not_taken_for_speech(noise_db):
+    """Regression: VCTK noise about 35 dB below the voice used to count as speech."""
+    rng = np.random.default_rng(0)
+    x = pad(voice(1.5), OUT_SR, 0.9, 0.7)
+    x = x + rng.normal(0, 10 ** (noise_db / 20), len(x)) + 0.004 * np.sin(2 * np.pi * 50 * np.arange(len(x)) / OUT_SR)
+    a, b = finish.speech_bounds(x, OUT_SR)
+    assert 0.83 < a / OUT_SR < 0.9 and 2.4 <= b / OUT_SR < 2.47
+
+
+def test_tight_clip_is_left_alone():
+    x = voice(1.5)
+    a, b = finish.speech_bounds(x, OUT_SR)
+    assert a == 0 and len(x) - b < 0.02 * OUT_SR
 
 
 def test_click_before_speech_is_ignored():
