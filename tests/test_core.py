@@ -66,6 +66,26 @@ def test_room_noise_is_not_taken_for_speech(noise_db):
     assert 0.83 < a / OUT_SR < 0.9 and 2.4 <= b / OUT_SR < 2.47
 
 
+@pytest.mark.parametrize("breath_db", [-32, -36, -40])
+def test_breath_long_before_speech_is_removed(breath_db):
+    """Regression: p287 clips kept up to a second of faint sound before the first word."""
+    rng = np.random.default_rng(0)
+    x = pad(voice(1.5), OUT_SR, 0.9, 0.5) + rng.normal(0, 1e-5, int(2.9 * OUT_SR))
+    level = np.sqrt(np.mean(voice(1.5) ** 2)) * 10 ** (breath_db / 20)
+    x[: int(0.85 * OUT_SR)] += rng.normal(0, level, int(0.85 * OUT_SR))
+    a, b = finish.speech_bounds(x, OUT_SR)
+    assert 0.69 < a / OUT_SR < 0.9 and 2.4 <= b / OUT_SR < 2.47  # at most 140 ms reach + 40 ms margin + frames
+
+
+def test_input_clips_are_cut_at_published_times():
+    times = data.parse_speech_times("p300_162 0.920 2.600\n\nbroken line here now\np1_1 0.010 1.000\n")
+    assert times == {"p300_162": (0.92, 2.6), "p1_1": (0.01, 1.0)}
+    x = np.arange(3 * OUT_SR, dtype=float)
+    y = data.cut_speech(x, OUT_SR, times["p300_162"])
+    assert y[0] == round(0.88 * OUT_SR) and len(y) == round(1.76 * OUT_SR)
+    assert data.cut_speech(x, OUT_SR, times["p1_1"])[0] == 0
+
+
 def test_tight_clip_is_left_alone():
     x = voice(1.5)
     a, b = finish.speech_bounds(x, OUT_SR)

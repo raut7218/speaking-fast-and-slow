@@ -7,6 +7,7 @@ import io
 import random
 import re
 import time
+import urllib.request
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -14,9 +15,12 @@ from pathlib import Path
 import numpy as np
 
 from .common import OUT_SR, read_jsonl, save_audio, write_jsonl
-from .finish import trim
 
 VCTK = "datasets/sanchit-gandhi/vctk@73ef4ee7d49a6fed4ea1efd65f82b4c95faeb9de/data/*.parquet"
+# Speech start and end of every sentence, from a speech recogniser's alignment.
+SPEECH_TIMES = ("https://raw.githubusercontent.com/nii-yamagishilab/vctk-silence-labels/"
+                "4cd4092d8178fcb4fa9af40ffbe3db2c66c1a68b/vctk-silences.0.92.txt")
+MARGIN_S = 0.04  # the same margin that finish.trim leaves around model outputs
 LANG = {"English": "en-gb", "American": "en-us"}
 # Incomplete speakers according to the corpus notes (no text, or no second microphone).
 SKIP = {"p280", "p315", "p362", "s5"}
@@ -45,6 +49,16 @@ def split_speakers(speakers, splits, seed):
     return out
 
 
+def parse_speech_times(text):
+    rows = (line.split() for line in text.splitlines())
+    return {r[0]: (float(r[1]), float(r[2])) for r in rows if len(r) == 3}
+
+
+def cut_speech(x, sr, times):
+    start, end = times
+    return x[max(0, round((start - MARGIN_S) * sr)):round((end + MARGIN_S) * sr)]
+
+
 class RemoteCorpus:
     """Reads the text columns of every shard once, then audio one block at a time."""
 
@@ -64,7 +78,16 @@ class RemoteCorpus:
                     self.speakers[spk] = {"gender": r["gender"], "lang": LANG[r["accent"]]}
                     self.index[spk][name.removesuffix("_mic2.flac")] = (r["text"], (shard, group, i))
         print(f"data: corpus index has {len(self.speakers)} English and American speakers", flush=True)
+        self.times = self._retry(self._read_times)
         self._audio_block = lru_cache(maxsize=12)(self._read_audio)
+
+    @staticmethod
+    def _read_times():
+        with urllib.request.urlopen(SPEECH_TIMES, timeout=120) as r:
+            times = parse_speech_times(r.read().decode())
+        if len(times) < 40000:
+            raise OSError(f"speech times incomplete: {len(times)} rows")
+        return times
 
     def _open(self, shard):
         import pyarrow.parquet as pq
@@ -111,6 +134,8 @@ def build_split(corpus, names, per_speaker, seed, root, cfg):
             # The first 24 sentences are the same for every speaker, so leave them out.
             if int(utt.split("_")[1]) <= 24:
                 continue
+            if utt not in corpus.times:
+                continue
             text, where = corpus.index[spk][utt]
             text = re.sub(r"\s+", " ", text).strip().strip('"').strip()
             if not cfg["min_words"] <= len(text.split()) <= cfg["max_words"]:
@@ -118,7 +143,7 @@ def build_split(corpus, names, per_speaker, seed, root, cfg):
             x, sr = sf.read(io.BytesIO(corpus.audio(where)), dtype="float64")
             if sr != OUT_SR:
                 x = soxr.resample(x, sr, OUT_SR, quality="VHQ")
-            x = trim(x, OUT_SR)
+            x = cut_speech(x, OUT_SR, corpus.times[utt])
             dur = len(x) / OUT_SR
             if not cfg["min_seconds"] <= dur <= cfg["max_seconds"] or np.abs(x).max() < 0.01:
                 continue

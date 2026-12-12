@@ -7,8 +7,9 @@ from pathlib import Path
 import yaml
 
 # Raise this when clip preparation changes, so old clips and outputs are never mixed in.
-# v1 left room noise at the edges of clips; v2 trims relative to each clip's noise floor.
-DATA_VERSION = "v2"
+# v1 left room noise at the edges of clips; v2 still kept breaths and
+# clicks before the first word; v3 cuts inputs at published speech times.
+DATA_VERSION = "v3"
 
 
 def load_config(path):
