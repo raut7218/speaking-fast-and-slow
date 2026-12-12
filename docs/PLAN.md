@@ -14,7 +14,7 @@ Given a natural-pace clip and its sentence, which pretrained model produces the 
 - Any leaderboard submission.
 
 ## 3. Data
-VCTK 0.92: CC-BY-4.0, 48 kHz, read sentences with transcripts, many English accents. The official zip is 11.7 GB but supports partial download, so we fetch only the clips we need.
+VCTK 0.92: CC-BY-4.0, 48 kHz, read sentences with transcripts, many English accents. The official server refuses Colab, so we read a Hugging Face copy (`sanchit-gandhi/vctk`, pinned) and fetch only the parts we need of its 11.7 GB.
 
 | Set | Speakers | Clips | Use |
 |---|---|---|---|
