@@ -122,7 +122,7 @@ Likely trouble: `piper_phonemize` wheel for Colab's Python, espeak-ng install, G
 |---|---|
 | Colab open in Chrome, connected to the MCP, GPU runtime selected | Before the first run |
 | Approve the Drive mount | First run |
-| `GITHUB_TOKEN` (read-only, this repo) in Colab Secrets, added by you | After the repo exists |
+| `GH_TOKEN` (read-only, this repo) in Colab Secrets, added by you | After the repo exists |
 | Post the question below on the forum | Any time, sooner is better |
 | Blind listening, about 10 minutes | After Eval |
 
