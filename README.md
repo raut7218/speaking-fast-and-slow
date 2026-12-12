@@ -11,7 +11,7 @@ Anywhere with an NVIDIA GPU, `uv`, `ffmpeg` and `espeak-ng`:
 ```bash
 python main.py --stage all --config configs/smoke.yaml --root ./outputs --work ./cache
 ```
-Stages: `setup`, `test`, `data`, `generate`, `score`, `report`. Each one resumes where it stopped. To change a method's settings, give it a new name.
+Stages: `setup`, `test`, `data`, `generate`, `score`, `report`. Each one resumes where it stopped. To change a method's settings, give it a new name. To redo a method after a code fix, add `--fresh <name>`.
 
 Results go to `<root>/outputs/<config>/report.md`.
 

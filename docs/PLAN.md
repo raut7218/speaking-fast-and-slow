@@ -55,6 +55,7 @@ The finishing step is identical for every method. Silence is never added to reac
 | A | Time-stretch 1.7x | Floor to beat |
 | B1 | ZipVoice, Emilia checkpoint | Main ZipVoice entry |
 | B2 | ZipVoice, LibriTTS checkpoint | Fallback with clearer training-data licence |
+| B3 | B1 with prompt and target text aligned separately | The released alignment lets the prompt's words reach into a 1.7x output, see MODELS.md |
 | C1 | Zonos transformer, speaker embedding only | Main Zonos entry |
 | C2 | Zonos transformer + input clip as audio prefix | Clips are shorter than the 5-30 s Zyphra suggests |
 | R | Real clip against another real clip | Ceiling for voice similarity |

@@ -11,7 +11,8 @@ import numpy as np
 from .common import OUT_SR, read_jsonl, save_audio, write_jsonl
 from .finish import trim
 
-VCTK_URL = "https://datashare.ed.ac.uk/bitstream/handle/10283/3443/VCTK-Corpus-0.92.zip"
+# Direct link behind https://datashare.ed.ac.uk/handle/10283/3443, which saves a redirect per read.
+VCTK_URL = "https://datashare.ed.ac.uk/server/api/core/bitstreams/535f4286-e54c-4038-838c-a02285e32cb2/content"
 LANG = {"English": "en-gb", "American": "en-us"}
 # Incomplete speakers according to the corpus notes (no text, or no second microphone).
 SKIP = {"p280", "p315", "p362", "s5"}

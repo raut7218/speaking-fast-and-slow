@@ -56,6 +56,22 @@ def clip_seed(clip_id, base=0):
     return (zlib.crc32(clip_id.encode()) + base) % (2**31)
 
 
+def report_error(where, err, first):
+    """Full traceback of the first error, unless the data is private: messages can quote a sentence."""
+    import traceback
+
+    if first and os.environ.get("SFS_PRIVATE") != "1":
+        print(f"--- first error in {where}", flush=True)
+        traceback.print_exception(err)
+
+
+def split_alignment(prompt_tokens, tokens, prompt_frames, frames):
+    """Token index for every frame, spread evenly inside prompt and target separately."""
+    a = np.arange(prompt_frames) * prompt_tokens // prompt_frames
+    b = prompt_tokens + np.arange(frames) * tokens // frames
+    return np.concatenate([a, b])
+
+
 def add_final_punctuation(text):
     text = text.strip()
     return text if text[-1] in ".!?;:,…\"'" else text + "."

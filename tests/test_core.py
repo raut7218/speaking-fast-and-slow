@@ -6,7 +6,7 @@ import pytest
 import soundfile as sf
 
 from sfs import data, finish, metrics, report, stages
-from sfs.common import OUT_SR, RATIO, save_audio
+from sfs.common import OUT_SR, RATIO, save_audio, split_alignment
 
 
 def voice(seconds, sr=OUT_SR, f0=120.0):
@@ -67,6 +67,13 @@ def test_phoneme_errors():
     assert metrics.edit_distance([], ["a"]) == 1
     vocab = {0: "<pad>", 1: "a", 2: "aː", 3: "t"}
     assert metrics.collapse_ctc([0, 1, 1, 0, 1, 2, 3, 3, 0], vocab, 0) == ["a", "a", "a", "t"]
+
+
+def test_split_alignment_keeps_prompt_and_target_apart():
+    i = split_alignment(40, 40, 200, 340)
+    assert len(i) == 540 and (np.diff(i) >= 0).all()
+    assert i[:200].max() == 39 and i[200:].min() == 40 and i[-1] == 79
+    assert np.bincount(i, minlength=80).min() >= 5  # no token is skipped
 
 
 def test_speaker_sets_do_not_overlap():

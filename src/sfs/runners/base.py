@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 
-from ..common import read_jsonl, save_audio
+from ..common import read_jsonl, report_error, save_audio
 
 
 def main(make_generator):
@@ -13,7 +13,7 @@ def main(make_generator):
     for name in ("--manifest", "--data-root", "--out", "--methods"):
         ap.add_argument(name, required=True)
     args = ap.parse_args()
-    rows, errors = read_jsonl(args.manifest), 0
+    rows = read_jsonl(args.manifest)
     for method in json.loads(args.methods):
         out = Path(args.out) / "raw" / method["name"]
         out.mkdir(parents=True, exist_ok=True)
@@ -28,11 +28,11 @@ def main(make_generator):
             try:
                 waves, sr, extra = generate(row, Path(args.data_root) / row["wav"], method["params"], method["candidates"])
             except Exception as err:  # keep going; the report counts missing clips as failures
-                # The type only: messages could contain the sentence.
+                report_error(method["name"], err, first=not kinds)
                 kinds[type(err).__name__] = kinds.get(type(err).__name__, 0) + 1
-                errors += 1
-                if errors >= 5 and errors == i:
-                    raise RuntimeError(f"{method['name']}: the first {i} clips all failed, {kinds}") from err
+                if i == 5 and sum(kinds.values()) == 5:
+                    print(f"{method['name']}: gave up, the first 5 clips all failed", flush=True)
+                    break
                 continue
             compute = time.time() - t
             for k, w in enumerate(waves):

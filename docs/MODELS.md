@@ -25,7 +25,9 @@ Neither model stretches audio. Both **re-synthesise** the sentence from its text
 
 For this task, prompt = input clip, prompt text = target text = its sentence, target frames = 1.7 x input frames. The model then chooses how to distribute the time, which is the non-uniform timing the competition asks for.
 
-Risks: even token spreading is only an initial guess and 1.7x may be unusual for it; content above 12 kHz is lost; one fast, short prompt pulls the output towards the fast style.
+**Alignment problem at 1.7x.** The released code spreads tokens evenly over prompt *and* target together. With the same sentence in both and a target 1.7x as long, each copy gets half of the 2.7 units, so the prompt's copy runs about 0.35 prompt-lengths into the output. It also rounds frames per token down and leaves the rest as silence at the end. Expected symptom: the sentence's last words repeated at the start. Variant B3 aligns the two parts separately to test this.
+
+Other risks: even token spreading is only an initial guess and 1.7x may be unusual for it; content above 12 kHz is lost; one fast, short prompt pulls the output towards the fast style.
 
 ## Zonos-v0.1
 1. The input clip becomes a speaker embedding.

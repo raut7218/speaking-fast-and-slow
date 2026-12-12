@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .common import OUT_SR, RATIO, load_audio, read_jsonl, save_audio, write_jsonl
+from .common import OUT_SR, RATIO, load_audio, read_jsonl, report_error, save_audio, write_jsonl
 from .finish import finish, speech_bounds
 from .metrics import Scorer, edit_distance, naturalness
 
@@ -34,7 +34,7 @@ def evaluate(x, natural, scorer):
 
 def score_method(method, rows, natural, scorer, out):
     """One row per clip. Clips with no usable output stay in the table as failures."""
-    results = []
+    results, errors = [], 0
     for r in rows:
         base = {"id": r["id"], "speaker": r["speaker"]}
         meta_path = out / "raw" / method["name"] / f"{r['id']}.json"
@@ -49,7 +49,9 @@ def score_method(method, rows, natural, scorer, out):
                 x, sr = load_audio(wav)
                 y, info = finish(x, sr, r["n"])
             except Exception as err:
-                last_error = f"{type(err).__name__}"
+                report_error(f"finishing {method['name']}", err, first=not errors)
+                last_error = type(err).__name__
+                errors += 1
                 continue
             final = out / "final" / method["name"] / f"{r['id']}__{k}.wav"
             save_audio(final, y, OUT_SR)
@@ -80,10 +82,6 @@ def run(cfg, manifest, data_root, out):
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     rows, out = read_jsonl(manifest), Path(out)
-    todo = [m for m in cfg["methods"] if not (out / "scores" / f"{m['name']}.jsonl").exists()]
-    if not todo:
-        print("score: nothing to do")
-        return
     scorer = Scorer(device)
     natural = {}
     for r in rows:
@@ -94,7 +92,7 @@ def run(cfg, manifest, data_root, out):
     write_jsonl(out / "scores" / "natural.jsonl", [
         {"id": r["id"], "speaker": r["speaker"], "mos": natural[r["id"]]["mos"],
          "sim_ref": float(natural[r["id"]]["emb"] @ natural[r["id"]]["ref_emb"])} for r in rows])
-    for m in todo:
+    for m in cfg["methods"]:  # always from scratch, so fixed outputs are never shown with old scores
         results = score_method(m, rows, natural, scorer, out)
         write_jsonl(out / "scores" / f"{m['name']}.jsonl", results)
         print(f"score: {m['name']} done, {sum('failed' in r for r in results)} failed clips", flush=True)
